@@ -1,4 +1,4 @@
-from sqlalchemy import insert, select
+from sqlalchemy import insert, select, delete
 
 from datebase import async_session_maker
 
@@ -31,5 +31,12 @@ class BaseService:
     async def add(cls, **data):
         async with async_session_maker() as session:
             query = insert(cls.model.__table__).values(**data)
+            await session.execute(query)
+            await session.commit()
+
+    @classmethod
+    async def delete(cls, **filter_by):
+        async with async_session_maker() as session:
+            query = delete(cls.model).filter_by(**filter_by)
             await session.execute(query)
             await session.commit()

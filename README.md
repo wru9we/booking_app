@@ -37,6 +37,7 @@ docker compose build
 ```bash
 docker compose exec booking alembic revision --autogenerate -m "initial"
 docker compose exec booking alembic upgrade head
+docker compose exec booking python test_data.py
 ```
 
 ## Запуск

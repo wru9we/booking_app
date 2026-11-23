@@ -45,3 +45,10 @@ async def add_booking(
     booking_dict = TypeAdapter(SBooking).validate_python(booking).model_dump()
     send_booking_confirmation_template.delay(booking_dict, user["email"])
     return booking_dict
+
+@router.delete("/{booking_id}")
+async def remove_booking(
+    booking_id: int,
+    current_user: Users = Depends(get_current_user),
+):
+    await BookingService.delete(id=booking_id, user_id=current_user.id)
