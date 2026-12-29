@@ -13,7 +13,7 @@ class AdminAuth(AuthenticationBackend):
         email, password = form["username"], form["password"]
 
         user = await authenticate_user(email, password)
-        if user:
+        if user["is_admin"]:
             access_token = create_access_token({"sub": str(user.id)})
             request.session.update({"token": access_token})
 
@@ -30,7 +30,7 @@ class AdminAuth(AuthenticationBackend):
             return RedirectResponse(request.url_for("admin:login"), status_code=302)
 
         user = await get_current_user(token)
-        if not user:
+        if not user["is_admin"]:
             return RedirectResponse(request.url_for("admin:login"), status_code=302)
 
         return True

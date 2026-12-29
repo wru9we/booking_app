@@ -20,15 +20,13 @@ router = APIRouter(
 @router.get("")
 @cache(expire=20)
 async def get_my_bookings(user: Users = Depends(get_current_user)) -> list[SBooking]:
-    await asyncio.sleep(3)
     return await BookingService.find_all(user_id=user["id"])
 
 
 @router.get("/{booking_id}")
 @cache(expire=10)
-async def get_booking_id(booking_id: int) -> SBooking | None:
-    await asyncio.sleep(1)
-    return await BookingService.find_by_id(booking_id)
+async def get_booking_id(booking_id: int, user: Users = Depends(get_current_user)) -> SBooking | None:
+    return await BookingService.find_by_id(booking_id, user["id"])
 
 
 @router.post("")

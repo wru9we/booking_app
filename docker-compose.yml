@@ -36,6 +36,8 @@ services:
       - gunicorn main:app --workers 4 --worker-class uvicorn.workers.UvicornWorker --bind=0.0.0.0:8000
     ports:
       - "7777:8000"
+    volumes:
+      - ./static/images:/booking/static/images
 
   celery:
     image: booking_celery
@@ -53,6 +55,8 @@ services:
       - /bin/sh
       - -c
       - celery -A tasks.celery:celery worker -l INFO
+    volumes:
+      - ./static/images:/booking/static/images
 
   flower:
     image: booking_flower

@@ -39,5 +39,4 @@ async def logout_user(response: Response):
 @router.get("/me")
 @cache(expire=20)
 async def get_me(current_user: Users = Depends(get_current_user)):
-    await asyncio.sleep(1)
     return current_user
