@@ -12,6 +12,10 @@ class BookingService(BaseService):
     model = Bookings
 
     @classmethod
+    async def find_by_id(cls, model_id: int, user_id: int):
+        return await cls.find_one_or_none(id=model_id, user_id=user_id)
+    
+    @classmethod
     async def add(
         cls,
         user_id: int,
@@ -32,6 +36,13 @@ class BookingService(BaseService):
         GROUP BY rooms.quantity, booked_rooms.room_id
        '''
        async with async_session_maker() as session:
+        room = await session.execute(
+            select(Rooms).where(Rooms.id == room_id).with_for_update()
+        )
+        room = room.scalar_one_or_none()
+        if not room:
+            return None
+            
         booked_rooms = select(Bookings).where(
             and_(
                 Bookings.room_id == room_id,

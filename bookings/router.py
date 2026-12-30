@@ -26,7 +26,10 @@ async def get_my_bookings(user: Users = Depends(get_current_user)) -> list[SBook
 @router.get("/{booking_id}")
 @cache(expire=10)
 async def get_booking_id(booking_id: int, user: Users = Depends(get_current_user)) -> SBooking | None:
-    return await BookingService.find_by_id(booking_id, user["id"])
+    my_booking = await BookingService.find_by_id(booking_id, user_id=user["id"])
+    if not my_booking:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Бронирование не найдено")
+    return my_booking
 
 
 @router.post("")
